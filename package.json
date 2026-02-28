@@ -1,0 +1,10 @@
+{
+  "name": "wirex-biome-plugin",
+  "version": "0.1.0",
+  "description": "Biome WASM plugin for Wirex file naming conventions",
+  "files": [
+    "wirex_biome_plugin.wasm",
+    "biome-manifest.jsonc"
+  ],
+  "keywords": ["biome", "plugin", "wasm", "lint", "naming-convention"]
+}

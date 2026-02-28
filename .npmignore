@@ -1,0 +1,4 @@
+*
+!package.json
+!biome-manifest.jsonc
+!wirex_biome_plugin.wasm

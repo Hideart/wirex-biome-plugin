@@ -1,0 +1,11 @@
+[package]
+name    = "wirex-biome-plugin"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+biome_plugin_sdk = { git = "https://github.com/Hideart/biome.git", branch = "feat/wasm-plugin-system" }
+wit-bindgen      = "0.39"
