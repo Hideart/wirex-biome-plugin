@@ -9,9 +9,9 @@
 pub fn parse_string_map(json: &str, key: &str) -> Vec<(String, String)> {
     let mut results = Vec::new();
 
-    // Find `"key":` in the JSON.
+    // Find `"key"` in the JSON.
     let needle = format!("\"{}\"", key);
-    let Some(key_pos) = find_unquoted(json, &needle) else {
+    let Some(key_pos) = json.find(&needle) else {
         return results;
     };
 
@@ -67,33 +67,6 @@ pub fn parse_string_map(json: &str, key: &str) -> Vec<(String, String)> {
     }
 
     results
-}
-
-/// Finds the byte position of `needle` in `json`, skipping over JSON strings.
-fn find_unquoted(json: &str, needle: &str) -> Option<usize> {
-    let bytes = json.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'"' {
-            // Skip over a JSON string.
-            i += 1;
-            while i < bytes.len() {
-                if bytes[i] == b'\\' {
-                    i += 2;
-                } else if bytes[i] == b'"' {
-                    i += 1;
-                    break;
-                } else {
-                    i += 1;
-                }
-            }
-        } else if json[i..].starts_with(needle) {
-            return Some(i);
-        } else {
-            i += 1;
-        }
-    }
-    None
 }
 
 /// Parses a JSON string starting at the current position.
