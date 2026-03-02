@@ -45,6 +45,13 @@ pub fn configure(options_json: &str) {
     });
 }
 
+/// Check if a filename has middle extensions (e.g. "Button.styles.ts" has
+/// middle extension "styles", while "Button.ts" does not).
+fn has_middle_extensions(filename: &str) -> bool {
+    // Count dots: "a.b.c" has 2 dots → 1 middle extension
+    filename.chars().filter(|&c| c == '.').count() > 1
+}
+
 /// Called from `Guest::check()` when rule is "fileNamingConvention".
 pub fn check(node: u32) -> Vec<CheckResult> {
     let config = get_config();
@@ -75,6 +82,8 @@ pub fn check(node: u32) -> Vec<CheckResult> {
         }
     };
 
+    let has_middle_ext = config.ignore_middle_extensions && has_middle_extensions(filename);
+
     for (path_regex, convention_regex) in &config.rules {
         if !host::regex_matches(&file_path, path_regex) {
             continue;
@@ -82,8 +91,21 @@ pub fn check(node: u32) -> Vec<CheckResult> {
 
         // File matches this glob — check the naming convention.
         if host::regex_matches(basename, convention_regex) {
-            // Name is valid, stop checking (first matching glob wins).
             return vec![];
+        }
+
+        // When ignoreMiddleExtensions is on and the file has middle
+        // extensions (e.g. "Component.styles.ts"), also accept the basename
+        // if it matches ANY other configured convention. This covers the
+        // common pattern where PascalCase components have companion files
+        // like Component.types.ts or Component.styles.ts.
+        if has_middle_ext {
+            let matches_any = config.rules.iter().any(|(_, other_regex)| {
+                host::regex_matches(basename, other_regex)
+            });
+            if matches_any {
+                return vec![];
+            }
         }
 
         let (start, end) = host::node_range(node);
