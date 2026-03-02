@@ -25,7 +25,7 @@ static DEFAULT_CONFIG: FileNamingConfig = FileNamingConfig {
 
 /// Called once from `Guest::configure()` when rule is "fileNamingConvention".
 pub fn configure(options_json: &str) {
-    let raw_rules = json_parse::parse_string_map(options_json, "rules");
+    let raw_rules = json_parse::parse_string_map(options_json, "fileNamingConvention");
 
     let mut compiled_rules = Vec::with_capacity(raw_rules.len());
     for (glob_pattern, convention_name) in &raw_rules {

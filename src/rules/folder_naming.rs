@@ -23,7 +23,7 @@ static DEFAULT_CONFIG: FolderNamingConfig = FolderNamingConfig {
 
 /// Called once from `Guest::configure()` when rule is "folderNamingConvention".
 pub fn configure(options_json: &str) {
-    let raw_rules = json_parse::parse_string_map(options_json, "folderRules");
+    let raw_rules = json_parse::parse_string_map(options_json, "folderNamingConvention");
 
     let mut compiled_rules = Vec::with_capacity(raw_rules.len());
     for (glob_pattern, convention_name) in &raw_rules {
