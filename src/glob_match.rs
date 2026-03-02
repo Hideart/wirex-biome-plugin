@@ -23,6 +23,33 @@ pub fn glob_to_regex(glob: &str) -> String {
     format!("{}$", regex_escape(pattern))
 }
 
+/// Converts a folder glob pattern to a regex for matching folder paths.
+///
+/// Supports:
+/// - `src/**`             -> matches any path containing `/src/` or ending with `/src`
+/// - `**/components/**`   -> matches any path containing `/components/`
+/// - `src/components/**`  -> matches any path containing `/src/components/`
+pub fn folder_glob_to_regex(glob: &str) -> String {
+    // Strip trailing `/**` or `/*` — we just want the path prefix.
+    let pattern = glob
+        .strip_suffix("/**")
+        .or_else(|| glob.strip_suffix("/*"))
+        .unwrap_or(glob);
+
+    // Strip leading `**/`.
+    let pattern = pattern.strip_prefix("**/").unwrap_or(pattern);
+
+    if pattern.is_empty() {
+        // `**` alone matches everything.
+        return ".*".to_string();
+    }
+
+    // Build a regex that matches the pattern as a path segment boundary.
+    // e.g. "src/components" -> "(^|/)src/components(/|$)"
+    let escaped = regex_escape(pattern);
+    format!("(^|/){escaped}(/|$)")
+}
+
 /// Escapes regex meta-characters in a literal string.
 fn regex_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());

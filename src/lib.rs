@@ -15,12 +15,15 @@ impl Guest for WirexPlugin {
     }
 
     fn rule_names() -> Vec<String> {
-        vec!["fileNamingConvention".into()]
+        vec![
+            "fileNamingConvention".into(),
+            "folderNamingConvention".into(),
+        ]
     }
 
     fn query_kinds_for_rule(rule: String) -> Vec<u32> {
         match rule.as_str() {
-            "fileNamingConvention" => vec![js_kinds::JS_MODULE],
+            "fileNamingConvention" | "folderNamingConvention" => vec![js_kinds::JS_MODULE],
             _ => vec![],
         }
     }
@@ -28,6 +31,7 @@ impl Guest for WirexPlugin {
     fn configure(rule: String, options_json: String) {
         match rule.as_str() {
             "fileNamingConvention" => rules::file_naming::configure(&options_json),
+            "folderNamingConvention" => rules::folder_naming::configure(&options_json),
             _ => {}
         }
     }
@@ -37,6 +41,17 @@ impl Guest for WirexPlugin {
             "fileNamingConvention" => RuleMetadata {
                 version: "0.1.0".into(),
                 sources: vec!["eslint-plugin-check-file/filename-naming-convention".into()],
+                recommended: true,
+                fix_kind: None,
+                category: Some("lint".into()),
+                domains: vec![],
+                deprecated: None,
+                severity: Some("warning".into()),
+                issue_number: None,
+            },
+            "folderNamingConvention" => RuleMetadata {
+                version: "0.1.0".into(),
+                sources: vec!["eslint-plugin-check-file/folder-naming-convention".into()],
                 recommended: true,
                 fix_kind: None,
                 category: Some("lint".into()),
@@ -62,6 +77,7 @@ impl Guest for WirexPlugin {
     fn check(node: u32, rule: String) -> Vec<CheckResult> {
         match rule.as_str() {
             "fileNamingConvention" => rules::file_naming::check(node),
+            "folderNamingConvention" => rules::folder_naming::check(node),
             _ => vec![],
         }
     }
